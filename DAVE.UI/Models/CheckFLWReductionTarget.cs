@@ -14,18 +14,21 @@ public class CheckFLWReductionTarget : CheckBase
     {
         get
         {
-            if (!string.IsNullOrEmpty(_target) && _target.StartsWith("Yes", StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(_target) && _target.StartsWith("Yes", StringComparison.InvariantCultureIgnoreCase))
             {
                 // target set
-                // is it year-on-year?
-                if (!string.IsNullOrEmpty(_targetForm) && _targetForm.StartsWith("Year", StringComparison.InvariantCultureIgnoreCase))
-                    return (!string.IsNullOrEmpty(_baselineYear) || !string.IsNullOrEmpty(_targetYear));  // need at least one of these
+                // is it year-on-year?  if so, we need both the baseline and target year
+                if (!string.IsNullOrWhiteSpace(_targetForm) && _targetForm.StartsWith("Year", StringComparison.InvariantCultureIgnoreCase))
+                    return (!string.IsNullOrWhiteSpace(_baselineYear)
+                            && _baselineYear.Length == 4
+                            && !string.IsNullOrWhiteSpace(_targetYear)
+                            && _targetYear.Length == 4);
 
                 // not year-on-year: we need all values
-                return !string.IsNullOrEmpty(_target)
-                       && !string.IsNullOrEmpty(_baselineYear)
-                       && !string.IsNullOrEmpty(_targetYear)
-                       && !string.IsNullOrEmpty(_percentage);
+                return !string.IsNullOrWhiteSpace(_target)
+                       && (!string.IsNullOrWhiteSpace(_baselineYear) && int.TryParse(_baselineYear, out _) && _baselineYear.Length == 4)
+                       && (!string.IsNullOrWhiteSpace(_targetYear) && int.TryParse(_targetYear, out _) && _targetYear.Length == 4)
+                       && !string.IsNullOrWhiteSpace(_percentage);
             }
 
             // if the response isn't "Yes" then this check passes..
