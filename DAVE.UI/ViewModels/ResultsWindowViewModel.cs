@@ -183,7 +183,7 @@ Thank you in advance for your time and responses.
             ["coffee grounds", "spent grain", "cooking oil", "oil", "biofuel", "biodiesel", "fuel pellets", "fuel logs"],
             "Row 61: The tonnage of food surplus sent to biomaterials may be miscategorised. \n\nMaterials such as coffee grounds, spent grain, cooking oil etc, or other similar materials sent for processing into biofuels (e.g biodiesel or fuel logs/pellets) should be reported in Food Waste destinations under \"Other\" Row 46.\n\nPlease review your entry and amend if required."));
 
-        // ## Data Summary
+        // ## Targets and Actions: Narrative
         Results.Add(new CheckIfGiven(31, "FLW Reduction Target?",
             CurrentSheet.GetValue<string>(DataFieldName.FLWReductionTarget),
             PreviousSheet?.GetValue<string>(DataFieldName.FLWReductionTarget),

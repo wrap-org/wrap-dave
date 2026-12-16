@@ -14,6 +14,7 @@ namespace DAVE.Models;
 public class DataCaptureSpreadsheet
 {
     private DateTime _submissionDate;
+    private int _submissionYear => _submissionDate.Year;
     private readonly DataTable? _dataCaptureSheet;
 
     public bool IsCurrent => _submissionDate.Year == DateTime.Now.Year;
@@ -22,9 +23,10 @@ public class DataCaptureSpreadsheet
     public bool IsValid => _dataCaptureSheet != null;
 
     private readonly CultureInfo _gbCulture = CultureInfo.GetCultureInfo("en-GB");
+
     public T GetValue<T>(DataFieldName dataFieldName) where T : IParsable<T>
     {
-        var (row, column) = _dataFieldMappings[dataFieldName];
+        var (row, column) = GetValueCoordinates(dataFieldName);
         return GetValue<T>(row, column);
     }
 
@@ -67,6 +69,10 @@ public class DataCaptureSpreadsheet
         if (_dataCaptureSheet == null)
             throw new InvalidOperationException("Data capture sheet not initialized");
 
+        // bounds check
+        if (row >= _dataCaptureSheet.Rows.Count)
+            return string.Empty;
+
         return _dataCaptureSheet.Rows[row][column];
     }
 
@@ -103,11 +109,33 @@ public class DataCaptureSpreadsheet
         }
     }
 
-    private readonly Dictionary<DataFieldName, Tuple<int, int>> _dataFieldMappings = new()
+    private Tuple<int, int> GetValueCoordinates(DataFieldName dataFieldName)
+    {
+        if (_yearSpecificDataFieldMappings.TryGetValue(_submissionYear, out var yearSpecificMappings)
+            && yearSpecificMappings.TryGetValue(dataFieldName, out var mapping))
+            return mapping;
+
+        return _defaultDataFieldMappings[dataFieldName];
+    }
+
+    /// <summary>
+    /// Year-specific data field mapping overrides for the data capture sheet.
+    /// </summary>
+    private static readonly Dictionary<int, Dictionary<DataFieldName, Tuple<int, int>>> _yearSpecificDataFieldMappings = new()
+    {
+        [2023] = new()
+        {
+            { DataFieldName.RedistributionNotes, new Tuple<int, int>(54 - 1, 2) },
+            { DataFieldName.BioRedistributionNotes, new Tuple<int, int>(55 - 1, 2) },
+        }
+    };
+
+    /// <summary>
+    /// Default data field mappings for the data capture sheet.
+    /// </summary>
+    private static readonly Dictionary<DataFieldName, Tuple<int, int>> _defaultDataFieldMappings = new()
     {
         // The -1 is because rows are zero-based. Using the actual row number is easier to cross-check against the source spreadsheet
-        // Note: if we need to, we can return a different Tuple<row, column> depending on IsCurrent or IsPrevious
-        //       useful if the format/layout changes year-on-year
         { DataFieldName.CompanyName, new Tuple<int, int>(8 -1, 2) },
         { DataFieldName.AnnualTurnover, new Tuple<int, int>(13 -1, 2) },
         { DataFieldName.SubmissionDate, new Tuple<int, int>(12 -1, 2) },
@@ -127,7 +155,7 @@ public class DataCaptureSpreadsheet
         { DataFieldName.SewerWastewaterTreatment, new Tuple<int, int>(44 -1, 2) },
         { DataFieldName.TotalFLW, new Tuple<int, int>(49 -1, 2) },
         { DataFieldName.FoodVsInediblePartsNotice, new Tuple<int, int>(55 -1, 4) },
-        { DataFieldName.RedistributionNotes, new Tuple<int, int>(52 -1, 4) },
+        { DataFieldName.RedistributionNotes, new Tuple<int, int>(59 -1, 4) },
         { DataFieldName.BioRedistributionNotes, new Tuple<int, int>(61 -1, 4) },
         { DataFieldName.FLWReductionTarget, new  Tuple<int, int>(75 -1, 2) },
         { DataFieldName.FLWReductionTargetForm, new  Tuple<int, int>(76 -1, 2) },

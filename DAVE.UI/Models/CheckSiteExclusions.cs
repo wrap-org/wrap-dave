@@ -15,7 +15,7 @@ public class CheckSiteExclusions : CheckBase
         {
             return _sitesCovered >= _sitesTotal
                    ||
-                   (!string.IsNullOrEmpty(_notes)
+                   (!string.IsNullOrWhiteSpace(_notes)
                     && !string.Equals(_notes, _prompt, StringComparison.InvariantCultureIgnoreCase));
         }
     }
