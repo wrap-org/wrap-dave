@@ -7,15 +7,18 @@ namespace DAVE.Models;
 public class CheckIfAllGiven : CheckBase
 {
     private readonly IEnumerable<string> _currentValues;
+    private readonly int _requiredCurrentValueCount;
     private readonly string[] _allowedValues;
 
-    public override bool Pass => _currentValues.All(v => _allowedValues.Contains(v, StringComparer.InvariantCultureIgnoreCase));
+    public override bool Pass => _currentValues.Count() == _requiredCurrentValueCount
+                                 && _currentValues.All(v => _allowedValues.Contains(v, StringComparer.InvariantCultureIgnoreCase));
 
     public CheckIfAllGiven(int number,
         string name,
         IEnumerable<string> current,
         IEnumerable<string>? previous,
         string queryResult,
+        int requiredCurrentValueCount,
         string[] allowedValues)
         : base(number,
             name,
@@ -24,6 +27,7 @@ public class CheckIfAllGiven : CheckBase
             queryResult)
     {
         _currentValues = current;
+        _requiredCurrentValueCount = requiredCurrentValueCount;
         _allowedValues = allowedValues;
 
         var allowedValuesString = string.Join("/", _allowedValues);

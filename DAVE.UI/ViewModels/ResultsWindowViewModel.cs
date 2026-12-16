@@ -148,6 +148,7 @@ Thank you in advance for your time and responses.
             CurrentSheet.GetValues<string>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [2]),
             PreviousSheet?.GetValues<string>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [2]),
             "Rows 39-48: One or more incomplete cells have been identified. Please complete Columns B with \"Yes\", \"No\" or \"Unsure\".",
+            10,
             ["Yes", "No", "Unsure"]));
         Results.Add(new CheckAllNumberComparison(24, "FLW Data Changed?",
             CurrentSheet.GetValues<decimal>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49], [2]),
@@ -233,6 +234,7 @@ Thank you in advance for your time and responses.
             CurrentSheet.GetValues<string>([94, 95], [3]),
             PreviousSheet?.GetValues<string>([94, 95], [3]),
             "Rows 94-95: Drop down not selected for one or multiple options. WRAP is working to better understand the methods used by businesses to measure their food waste data and the frequency these data are updated. Please select an option from the drop down menu(s).",
+            2,
             [
                 "Estimates based on assumptions or proxy data (e.g. visual estimates, waste factors)",
                 "Calculations based on existing business data (e.g. purchases, sales, production data)",
