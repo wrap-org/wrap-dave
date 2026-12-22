@@ -144,17 +144,13 @@ Thank you in advance for your time and responses.
             false));
 
         // ## Data Summary
-        Results.Add(new CheckIfAllGiven(23, "FLW Data Yes/No/Unsure?",
-            CurrentSheet.GetValues<string>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [2]),
-            PreviousSheet?.GetValues<string>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [2]),
-            "Rows 39-48: One or more incomplete cells have been identified. Please complete Columns B with \"Yes\", \"No\" or \"Unsure\".",
+        Results.Add(new CheckAllNumberComparison(24, "FLW Data Changed and Provided?",
+            CurrentSheet.GetValues<decimal>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [3]),
+            PreviousSheet?.GetValues<decimal>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [3]),
+            CurrentSheet.GetValues<string>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [5]),  // Notes - PASS if notes explain % diff greater than allowed
             10,
-            ["Yes", "No", "Unsure"]));
-        Results.Add(new CheckAllNumberComparison(24, "FLW Data Changed?",
-            CurrentSheet.GetValues<decimal>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49], [2]),
-            PreviousSheet?.GetValues<decimal>([39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49], [2]),
-            10,
-            "Rows 39-48: A significant year-on-year change in food waste destinations or total FLW has been identified. This may have also impacted your food waste as a % of food handled (FLW%, Row 50). Please ensure you have included an explanation for this change within the submission notes (Column E or Row 149) e.g. operational changes, expanding scope, updated methodology etc)."));
+            "Rows 39-48: A significant year-on-year change in food waste destinations or total FLW has been identified. This may have also impacted your food waste as a % of food handled (FLW%, Row 50). Please ensure you have included an explanation for this change within the submission notes (Column E or Row 149) e.g. operational changes, expanding scope, updated methodology etc).",
+            "Rows 39-48: One or more incomplete cells have been identified. Please complete Columns B, C and E and resubmit."));
         Results.Add(new CheckGreaterOrEqual<decimal>(25, "Wastewater / Total FLW %",
             0.10m * CurrentSheet.GetValue<decimal>(DataFieldName.TotalFLW),
             CurrentSheet.GetValue<decimal>(DataFieldName.SewerWastewaterTreatment),
@@ -164,15 +160,13 @@ Thank you in advance for your time and responses.
             PreviousSheet?.GetValue<string>(DataFieldName.FoodVsInediblePartsNotice),
             "Warning: estimate of food and inedible parts does not equal total FLW; please amend",
             "Rows 55-56: The total estimate of food and inedible parts does not equal the total FLW value in cell C49. Please review and amend."));
-        Results.Add(new CheckIfAnyGiven(27, "Material Sent Elsewhere?",
-            CurrentSheet.GetValues<string>([59, 60, 61, 62], [2, 3, 5]),
-            PreviousSheet?.GetValues<string>([59, 60, 61, 62], [2, 3, 5]),
-            "Rows 59-62: Please complete Columns B,C and E and resubmit."));
-        Results.Add(new CheckAllNumberComparison(24, "Material Sent Elsewhere Changed?",
-            CurrentSheet.GetValues<decimal>([59, 60, 61, 62, 63], [2]),
-            PreviousSheet?.GetValues<decimal>([59, 60, 61, 62, 63], [2]),
+        Results.Add(new CheckAllNumberComparison(24, "Material Sent Elsewhere Changed and Provided?",
+            CurrentSheet.GetValues<decimal>([59, 60, 61, 62], [3]),
+            PreviousSheet?.GetValues<decimal>([59, 60, 61, 62], [3]),
+            CurrentSheet.GetValues<string>([59, 60, 61, 62], [5]),  // Notes - PASS if notes explain % diff greater than allowed
             10,
-            "Rows 59-63: A significant year-on-year change in food sent to other destinations and / or total food sent to other destinations (food surplus) has been identified. This may have also impacted your food surplus as a % of food handled (% in Row 63). Please ensure you have included an explanation for this change within the submission notes (Column E or Row 149) e.g. operational changes, expanding scope, updated methodology etc)."));
+            "Rows 59-63: A significant year-on-year change in food sent to other destinations and / or total food sent to other destinations (food surplus) has been identified. This may have also impacted your food surplus as a % of food handled (% in Row 63). Please ensure you have included an explanation for this change within the submission notes (Column E or Row 149) e.g. operational changes, expanding scope, updated methodology etc).",
+            "Rows 59-62: One or more incomplete cells have been identified. Please complete Columns B, C and E and resubmit."));
         Results.Add(new CheckNotMatch(29, "Redistribution Notes",
             CurrentSheet.GetValue<string>(DataFieldName.RedistributionNotes),
             PreviousSheet?.GetValue<string>(DataFieldName.RedistributionNotes),

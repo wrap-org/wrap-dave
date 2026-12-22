@@ -6,51 +6,117 @@ namespace DAVE.Models;
 
 public class CheckAllNumberComparison : CheckBase
 {
+    private const int MinimumNoteLength = 4;
+
     private readonly IEnumerable<decimal> _current;
     private readonly IEnumerable<decimal>? _previous;
+    private readonly IEnumerable<string>? _notes;
     private readonly int _percentageDifferenceAllowed;
 
-    public override bool Pass
+    private readonly string _comparisonQueryMessage;
+    private readonly string _dataMissingQueryMessage;
+    private readonly QueryReason _queryReason;
+
+    private enum QueryReason
+    {
+        None,
+        Comparison,
+        DataMissing
+    }
+
+    private QueryReason Check()
+    {
+        if (_current.All(x => x == 0))
+            return QueryReason.DataMissing;     // nothing provided
+
+        if (_previous == null)
+            return QueryReason.None;            // nothing to compare against, PASS
+
+        if (_current.Count() != _previous.Count())
+            throw new ArgumentException("Arrays of decimals must have the same length.");
+
+        if (_notes != null && _notes.Count() != _current.Count())
+            throw new ArgumentException("Notes array much have the same length as the current values array.");
+
+        var percentageDifferenceAllowed = _percentageDifferenceAllowed / 100m;
+
+        for (int i = 0; i < _current.Count(); i++)
+        {
+            var one = _current.ElementAt(i);
+            var two = _previous.ElementAt(i);
+
+            var min = Math.Min(one, two);
+            var max = Math.Max(one, two);
+
+            if (min == 0)
+                if (max == 0)       // going from/to zero is an infinite percentage change, unless both are zero
+                    continue;
+                else
+                    if (!HasExplanationNote(i))
+                        return QueryReason.Comparison;
+
+            var percentageDifference = (max - min) / min;
+            if (percentageDifference >= percentageDifferenceAllowed)
+                if (!HasExplanationNote(i))
+                    return QueryReason.Comparison;
+        }
+
+        return QueryReason.None;    // All values within allowed difference, or are explained with notes
+    }
+
+    private bool HasExplanationNote(int index)
+    {
+        return _notes != null
+               && !string.IsNullOrWhiteSpace(_notes.ElementAt(index))
+               && _notes.ElementAt(index).Trim().Length > MinimumNoteLength;
+    }
+
+
+    public override bool Pass => _queryReason == QueryReason.None;
+
+    public override string QueryMessage
     {
         get
         {
-            if (_previous == null)
-                return true;    // nothing to compare against, return a Pass
-
-            if (_current.Count() != _previous.Count())
-                throw new ArgumentException("Arrays of decimals must have the same length.");
-
-            var percentageDifferenceAllowed = _percentageDifferenceAllowed / 100m;
-
-            for (int i = 0; i < _current.Count(); i++)
+            return _queryReason switch
             {
-                var one = _current.ElementAt(i);
-                var two = _previous.ElementAt(i);
-
-                var min = Math.Min(one, two);
-                var max = Math.Max(one, two);
-
-                if (min == 0)
-                    if (max == 0) // going from/to zero is an infinite percentage change, unless both are zero
-                        continue;
-                    else
-                        return false;
-
-                var percentageDifference = (max - min) / min;
-                if (percentageDifference >= percentageDifferenceAllowed)
-                    return false;
-            }
-
-            return true;
+                QueryReason.None => string.Empty,
+                QueryReason.Comparison => _comparisonQueryMessage,
+                QueryReason.DataMissing => _dataMissingQueryMessage,
+                _ => string.Empty
+            };
         }
     }
 
-    public CheckAllNumberComparison(int number, string name, IEnumerable<decimal> current, IEnumerable<decimal>? previous, int percentageDifferenceAllowed,
-        string queryMessage)
-        : base(number, name, $"{current.Count()} values checked", previous != null ? $"{previous.Count()} values checked" : string.Empty, queryMessage)
+    public CheckAllNumberComparison(
+        int number,
+        string name,
+        IEnumerable<decimal> current,
+        IEnumerable<decimal>? previous,
+        int percentageDifferenceAllowed,
+        string comparisonQueryMessage,
+        string dataMissingQueryMessage)
+        : this(number, name, current, previous, null, percentageDifferenceAllowed,comparisonQueryMessage, dataMissingQueryMessage) { }
+
+    public CheckAllNumberComparison(
+        int number,
+        string name,
+        IEnumerable<decimal> current,
+        IEnumerable<decimal>? previous,
+        IEnumerable<string>? notes,
+        int percentageDifferenceAllowed,
+        string comparisonQueryMessage,
+        string dataMissingQueryMessage)
+        : base(number, name, $"{current.Count(x => x > 0)} values given", previous != null ? $"{previous.Count(x => x > 0)} values given" : "No previous sheet given", string.Empty)
     {
         _current = current;
         _previous = previous;
+        _notes = notes;
         _percentageDifferenceAllowed = percentageDifferenceAllowed;
+
+        _comparisonQueryMessage = comparisonQueryMessage;
+        _dataMissingQueryMessage = dataMissingQueryMessage;
+
+        _queryReason = Check();
     }
 }
