@@ -286,4 +286,43 @@ public class CheckAllNumberComparisonTests
         Assert.False(check.Pass);
         Assert.Equal("Data missing query message", check.QueryMessage);
     }
+
+    // A destination used for the first time, or no longer used, is a change from or to zero: a note explains it
+    [Theory]
+    [InlineData(25, 0)]
+    [InlineData(0, 25)]
+    public void ChangeFromOrToZero_WithANote_ShouldPass(int current, int previous)
+    {
+        var check = new CheckAllNumberComparison(
+            0,
+            string.Empty,
+            [current, 10],
+            [previous, 10],
+            ["started sending to anaerobic digestion", string.Empty],
+            10,
+            "Comparison query message",
+            "Data missing query message");
+
+        Assert.True(check.Pass);
+        Assert.Equal(string.Empty, check.QueryMessage);
+    }
+
+    [Theory]
+    [InlineData(25, 0)]
+    [InlineData(0, 25)]
+    public void ChangeFromOrToZero_WithoutANote_ShouldQueryTheChange(int current, int previous)
+    {
+        var check = new CheckAllNumberComparison(
+            0,
+            string.Empty,
+            [current, 10],
+            [previous, 10],
+            [string.Empty, string.Empty],
+            10,
+            "Comparison query message",
+            "Data missing query message");
+
+        Assert.False(check.Pass);
+        Assert.Equal("Comparison query message", check.QueryMessage);
+    }
 }
