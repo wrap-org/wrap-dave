@@ -17,7 +17,7 @@ public class CheckNotMatch : CheckBase
 
     public CheckNotMatch(int number, string name, string? current, string? previous, string[] matches,
         string queryMessage)
-        : base(number, name, current, previous, queryMessage)
+        : base(number, name, current ?? string.Empty, previous, queryMessage)
     {
         // An empty cell has nothing to flag: a missing answer is queried by its own check
         _pass = string.IsNullOrWhiteSpace(current)
