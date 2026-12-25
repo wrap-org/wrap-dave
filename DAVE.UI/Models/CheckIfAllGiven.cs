@@ -11,7 +11,7 @@ public class CheckIfAllGiven : CheckBase
     private readonly string[] _allowedValues;
 
     public override bool Pass => _currentValues.Count() == _requiredCurrentValueCount
-                                 && _currentValues.All(v => _allowedValues.Contains(v, StringComparer.InvariantCultureIgnoreCase));
+                                 && _currentValues.All(v => IsAllowed(v, _allowedValues));
 
     public CheckIfAllGiven(int number,
         string name,
@@ -45,6 +45,12 @@ public class CheckIfAllGiven : CheckBase
     private static int CountValuesMissing(IEnumerable<string> values, string[] allowedValues)
     {
         return values
-            .Count(v => !allowedValues.Contains(v, StringComparer.InvariantCultureIgnoreCase));
+            .Count(v => !IsAllowed(v, allowedValues));
+    }
+
+    // Some template drop-down options carry trailing spaces (e.g. "Weekly " in MultiChoiceAnswers!A151)
+    private static bool IsAllowed(string? value, string[] allowedValues)
+    {
+        return allowedValues.Contains((value ?? string.Empty).Trim(), StringComparer.InvariantCultureIgnoreCase);
     }
 }

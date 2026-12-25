@@ -47,4 +47,16 @@ public class CheckIfAllGivenTests
 
         Assert.False(check.Pass);
     }
+
+    [Fact]
+    public void CheckIfAllGiven_TrailingSpaceInGivenValue_ShouldPass()
+    {
+        // WRAP's 27-Mar-26 template stores the frequency option as "Weekly " (MultiChoiceAnswers!A151)
+        string[] currentValues = ["Direct measurement", "Weekly "];
+        string[] mustBeOneOfTheseValues = ["Direct measurement", "Weekly", "Monthly"];
+
+        var check = new CheckIfAllGiven(0, string.Empty, currentValues, [], string.Empty, 2, mustBeOneOfTheseValues);
+
+        Assert.True(check.Pass);
+    }
 }
