@@ -164,6 +164,7 @@ Thank you in advance for your time and responses.
             CurrentSheet.GetValues<decimal>([59, 60, 61, 62], [3]),
             PreviousSheet?.GetValues<decimal>([59, 60, 61, 62], [3]),
             CurrentSheet.GetValues<string>([59, 60, 61, 62], [5]),  // Notes - PASS if notes explain % diff greater than allowed
+            CurrentSheet.GetValues<string>([59, 60, 61, 62], [2]),  // "Do you send material to this destination?" - all "No" is not missing data
             10,
             "Rows 59-63: A significant year-on-year change in food sent to other destinations and / or total food sent to other destinations (food surplus) has been identified. This may have also impacted your food surplus as a % of food handled (% in Row 63). Please ensure you have included an explanation for this change within the submission notes (Column E or Row 149) e.g. operational changes, expanding scope, updated methodology etc).",
             "Rows 59-62: One or more incomplete cells have been identified. Please complete Columns B, C and E and resubmit."));

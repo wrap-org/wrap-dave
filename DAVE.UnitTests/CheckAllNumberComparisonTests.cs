@@ -237,4 +237,53 @@ public class CheckAllNumberComparisonTests
         Assert.False(check.Pass);
         Assert.Equal("Comparison query message", check.QueryMessage);
     }
+
+    // Rows 59-62: "Do you send material to this destination?" (column B) answered for every row
+    private static CheckAllNumberComparison SurplusCheck(decimal[] current, decimal[]? previous, string[]? answers) =>
+        new(0, string.Empty, current, previous, ["", "", "", ""], answers, 10,
+            "Comparison query message", "Data missing query message");
+
+    [Fact]
+    public void AllZero_EveryRowAnsweredNo_ShouldPass()
+    {
+        var check = SurplusCheck([0, 0, 0, 0], null, ["No", "No", "No", "No"]);
+
+        Assert.True(check.Pass);
+        Assert.Equal(string.Empty, check.QueryMessage);
+    }
+
+    [Fact]
+    public void AllZero_EveryRowAnsweredNo_WithStraySpacesAndCase_ShouldPass()
+    {
+        var check = SurplusCheck([0, 0, 0, 0], null, ["No ", "no", " NO", "No"]);
+
+        Assert.True(check.Pass);
+    }
+
+    [Fact]
+    public void AllZero_EveryRowAnsweredNo_ButLastYearHadTonnage_ShouldQueryTheChange()
+    {
+        var check = SurplusCheck([0, 0, 0, 0], [120, 0, 0, 0], ["No", "No", "No", "No"]);
+
+        Assert.False(check.Pass);
+        Assert.Equal("Comparison query message", check.QueryMessage);
+    }
+
+    [Fact]
+    public void AllZero_OneRowAnsweredYes_ShouldQueryMissingData()
+    {
+        var check = SurplusCheck([0, 0, 0, 0], null, ["Yes", "No", "No", "No"]);
+
+        Assert.False(check.Pass);
+        Assert.Equal("Data missing query message", check.QueryMessage);
+    }
+
+    [Fact]
+    public void AllZero_NoAnswersGiven_ShouldQueryMissingData()
+    {
+        var check = SurplusCheck([0, 0, 0, 0], null, ["", "", "", ""]);
+
+        Assert.False(check.Pass);
+        Assert.Equal("Data missing query message", check.QueryMessage);
+    }
 }
