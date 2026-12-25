@@ -53,7 +53,7 @@ dotnet run --project DAVE.UI/DAVE.UI.csproj
 
 ### Command line
 
-`dave-cli` runs the same 45 checks as the desktop app, against a current submission and optionally the previous year's, and prints one JSON report to stdout (diagnostics go to stderr):
+`dave-cli` runs the same checks as the desktop app, against a current submission and optionally the previous year's, and prints one JSON report to stdout (diagnostics go to stderr):
 
 ```bash
 dotnet run --project DAVE.Cli/DAVE.Cli.csproj -- check current.xlsx --previous previous.xlsx --json

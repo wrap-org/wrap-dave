@@ -46,8 +46,8 @@ public class CheckReportTests
         var checks = CheckSet.All(CurrentSheet, PreviousSheet);
         var reported = Report(PreviousSheet, PreviousFile).GetProperty("checks").EnumerateArray().ToList();
 
-        Assert.Equal(45, reported.Count);
-        Assert.Equal(Enumerable.Range(0, 45), reported.Select(c => c.GetProperty("index").GetInt32()));
+        Assert.Equal(43, reported.Count);
+        Assert.Equal(Enumerable.Range(0, 43), reported.Select(c => c.GetProperty("index").GetInt32()));
         Assert.Equal(checks.Select(c => c.Number.ToString()), reported.Select(c => c.GetProperty("number").GetString()));
         Assert.Equal(checks.Select(c => c.Name), reported.Select(c => c.GetProperty("name").GetString()));
         Assert.Equal(checks.Select(c => c.Pass), reported.Select(c => c.GetProperty("passed").GetBoolean()));
@@ -64,15 +64,17 @@ public class CheckReportTests
     }
 
     [Fact]
-    public void Report_DuplicateAndMissingNumbers_ArePreserved()
+    public void Report_Numbers_AreUnique_AndSkipTheMergedChecks()
     {
         var numbers = Report().GetProperty("checks").EnumerateArray()
             .Select(c => c.GetProperty("number").GetString())
             .ToList();
 
-        Assert.Equal(2, numbers.Count(n => n == "13"));
-        Assert.Equal(2, numbers.Count(n => n == "24"));
-        Assert.DoesNotContain("22", numbers);
+        Assert.Equal(numbers.Count, numbers.Distinct().Count());
+        Assert.Equal("6", numbers[0]);
+        Assert.Equal("52", numbers[^1]);
+        foreach (var merged in new[] { "24", "29", "30", "34" })
+            Assert.DoesNotContain(merged, numbers);
     }
 
     [Fact]
@@ -81,7 +83,7 @@ public class CheckReportTests
         var checks = CheckSet.All(CurrentSheet, null);
         var reported = Report().GetProperty("checks").EnumerateArray().ToList();
 
-        // Country was not given, so check 6 "United Kingdom" fails
+        // Country was not given, so check 11 "United Kingdom" fails
         Assert.False(reported[5].GetProperty("passed").GetBoolean());
         Assert.Equal(checks[5].QueryMessage, reported[5].GetProperty("message").GetString());
     }
@@ -91,7 +93,7 @@ public class CheckReportTests
     {
         var reported = Report().GetProperty("checks").EnumerateArray().ToList();
 
-        // Company Name was given, so check 1 passes
+        // Company Name was given, so check 6 passes
         Assert.True(reported[0].GetProperty("passed").GetBoolean());
         Assert.Equal("Acme Foods", reported[0].GetProperty("current").GetString());
         Assert.Equal(string.Empty, reported[0].GetProperty("message").GetString());
@@ -104,7 +106,7 @@ public class CheckReportTests
 
         Assert.Equal("CheckIfGiven", reported[0].GetProperty("kind").GetString());
         Assert.Equal("CheckGreaterOrEqual", reported[11].GetProperty("kind").GetString());
-        Assert.Equal("CheckGreaterOrEqual", reported[24].GetProperty("kind").GetString());
+        Assert.Equal("CheckGreaterOrEqual", reported[23].GetProperty("kind").GetString());
     }
 
     [Fact]
@@ -120,7 +122,7 @@ public class CheckReportTests
         var text = Encoding.UTF8.GetString(bytes);
 
         Assert.NotEqual(0xEF, bytes[0]);
-        Assert.Contains("Please complete Columns B with \\\"Yes\\\"", text);
+        Assert.Contains("taking the form of \\\"50% reduction by 2030", text);
         Assert.Contains("'United Kingdom'", text);
         Assert.EndsWith("}\n", text);
     }
