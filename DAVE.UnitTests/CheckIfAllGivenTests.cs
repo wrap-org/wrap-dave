@@ -59,4 +59,26 @@ public class CheckIfAllGivenTests
 
         Assert.True(check.Pass);
     }
+
+    [Fact]
+    public void CheckIfAllGiven_PreviousAllGiven_ShouldShowAll()
+    {
+        string[] mustBeOneOfTheseValues = ["Direct measurement", "Weekly", "Monthly"];
+
+        var check = new CheckIfAllGiven(0, string.Empty, ["Direct measurement", "Weekly"], ["Direct measurement", "Monthly"],
+            string.Empty, 2, mustBeOneOfTheseValues);
+
+        Assert.Equal("All Direct measurement/Weekly/Monthly", check.Previous);
+    }
+
+    [Fact]
+    public void CheckIfAllGiven_PreviousOneMissing_ShouldShowCount()
+    {
+        string[] mustBeOneOfTheseValues = ["Direct measurement", "Weekly", "Monthly"];
+
+        var check = new CheckIfAllGiven(0, string.Empty, ["Direct measurement", "Weekly"], ["Direct measurement", ""],
+            string.Empty, 2, mustBeOneOfTheseValues);
+
+        Assert.Equal("1 missing", check.Previous);
+    }
 }

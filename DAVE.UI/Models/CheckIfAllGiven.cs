@@ -37,7 +37,7 @@ public class CheckIfAllGiven : CheckBase
             : $"{CountValuesMissing(current, allowedValues)} missing";
 
         if (previous != null)
-            Previous = previous.Count() == CountValuesMissing(previous, allowedValues)
+            Previous = CountValuesMissing(previous, allowedValues) == 0
                 ? $"All {allowedValuesString}"
                 : $"{CountValuesMissing(previous, allowedValues)} missing";
     }
