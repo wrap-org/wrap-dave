@@ -1,16 +1,16 @@
 # DAVE — Data Assurance + Verification Engine
 
-[![Unit Tests](https://github.com/AndrewFreemantle/dave-wrap/actions/workflows/unit-tests-action.yml/badge.svg?branch=main)](https://github.com/AndrewFreemantle/dave-wrap/actions/workflows/unit-tests-action.yml)
-[![Build, Test & Publish](https://github.com/AndrewFreemantle/dave-wrap/actions/workflows/publish-action.yml/badge.svg?branch=main)](https://github.com/AndrewFreemantle/dave-wrap/actions/workflows/publish-action.yml)
+[![Unit Tests](https://github.com/wrap-org/wrap-dave/actions/workflows/unit-tests-action.yml/badge.svg?branch=main)](https://github.com/wrap-org/wrap-dave/actions/workflows/unit-tests-action.yml)
+[![Build, Test & Publish](https://github.com/wrap-org/wrap-dave/actions/workflows/publish-action.yml/badge.svg?branch=main)](https://github.com/wrap-org/wrap-dave/actions/workflows/publish-action.yml)
 
 DAVE is a Windows desktop application for verifying Data Capture Spreadsheet submissions. It reads submitted Excel workbooks and runs a set of automated checks (e.g. numeric comparisons, date range validation) to flag inconsistencies for review.
 
 > The **Unit Tests** badge tracks a dedicated [`Unit Tests`](.github/workflows/unit-tests-action.yml) workflow that runs the full xUnit test suite on every push and pull request to `main`. Each run publishes a detailed pass/fail report as a GitHub check (via [`dorny/test-reporter`](https://github.com/dorny/test-reporter)), viewable on the run's summary page and on pull requests, along with a downloadable `.trx` results artifact.
 
 ## Getting Started
-DAVE is distributed as a self-contained Windows executable — there are no pre-requeisites to install.
+DAVE is distributed as a self-contained Windows executable — there are no pre-requisites to install.
 
-1. Download the latest `DAVE-Release-*-win-x64.zip` from [Releases](https://github.com/AndrewFreemantle/dave-wrap/releases/latest)
+1. Download the latest `DAVE-Release-*-win-x64.zip` from [Releases](https://github.com/wrap-org/wrap-dave/releases/latest)
 2. Unzip it
 3. Run `DAVE.exe`
 
