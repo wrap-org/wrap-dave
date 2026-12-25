@@ -15,8 +15,12 @@ public class CheckDateRangeContinuous : CheckDateRange
             if (!_previousStart.HasValue || !_previousEnd.HasValue)
                 return true;
 
+            // a start or end that is blank or not a date: fail
+            if (!_start.HasValue || !_end.HasValue)
+                return false;
+
             // continuousness and overlap check
-            var diff = _start - _previousEnd.Value;
+            var diff = _start.Value - _previousEnd.Value;
             if (Math.Abs(diff.TotalDays) > _daysAllowed)
                 return false;
 
@@ -26,19 +30,19 @@ public class CheckDateRangeContinuous : CheckDateRange
 
     public CheckDateRangeContinuous(int number,
         string name,
-        DateTime start,
-        DateTime end,
-        DateTime? previousStart,
-        DateTime? previousEnd,
+        DateValue start,
+        DateValue end,
+        DateValue? previousStart,
+        DateValue? previousEnd,
         int daysAllowed,
         string queryMessage)
         : base(number, name, start, end, daysAllowed, queryMessage)
     {
-        _previousStart = previousStart;
-        _previousEnd = previousEnd;
+        _previousStart = previousStart?.Date;
+        _previousEnd = previousEnd?.Date;
 
         Previous = previousStart.HasValue
-            ? $"{previousStart:d}-{previousEnd:d}"
+            ? $"{previousStart}-{previousEnd}"
             : string.Empty;
     }
 

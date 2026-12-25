@@ -21,12 +21,12 @@ public static class CheckSet
         checks.Add(new CheckNumberComparison(8, "Annual Turnover Comparable?", current.GetValue<decimal>(DataFieldName.AnnualTurnover), previous?.GetValue<decimal>(DataFieldName.AnnualTurnover), 20, "Row 13: There appears to be a significant change in your turnover. Please clarify why this is the case.", true));
 
         // ## Scope of the FLW Inventory
-        checks.Add(new CheckDateRange(9, "Inventory 12 months", current.GetValue<DateTime>(DataFieldName.InventoryPeriodStart), current.GetValue<DateTime>(DataFieldName.InventoryPeriodEnd), 5, "Rows 17/18: Inventory period must cover 12 months (one year). Please resubmit your data for a 12 month period or advise why it is not possible to do so."));
+        checks.Add(new CheckDateRange(9, "Inventory 12 months", current.GetDate(DataFieldName.InventoryPeriodStart), current.GetDate(DataFieldName.InventoryPeriodEnd), 5, "Rows 17/18: Inventory period must cover 12 months (one year). Please resubmit your data for a 12 month period or advise why it is not possible to do so."));
         checks.Add(new CheckDateRangeContinuous(10, "Inventory Continuous",
-            current.GetValue<DateTime>(DataFieldName.InventoryPeriodStart),
-            current.GetValue<DateTime>(DataFieldName.InventoryPeriodEnd),
-            previous?.GetValue<DateTime>(DataFieldName.InventoryPeriodStart),
-            previous?.GetValue<DateTime>(DataFieldName.InventoryPeriodEnd), 5,
+            current.GetDate(DataFieldName.InventoryPeriodStart),
+            current.GetDate(DataFieldName.InventoryPeriodEnd),
+            previous?.GetDate(DataFieldName.InventoryPeriodStart),
+            previous?.GetDate(DataFieldName.InventoryPeriodEnd), 5,
             "Rows 17/18: The 12 month period should be continuous from your previous submission. Please ensure there is no gap in reporting or double counting by having an overlap. Please resubmit your data such that it is continuous from your last submission or advise why it is not possible to do so?"));
         checks.Add(new CheckMatch(11, "United Kingdom",     current.GetValue<string>(DataFieldName.Country), previous?.GetValue<string>(DataFieldName.Country), "United Kingdom", "Row 22: You have not selected 'United Kingdom' as the country in scope. Please provide more details/confirm this. If your data covers sites outside of the UK, for the purposes of the UK Food Waste Reduction Roadmap reporting, please submit a Data Capture sheet for UK sites only."));
         checks.Add(new CheckIfGiven(12, "Business Sector",  current.GetValue<string>(DataFieldName.Sector), previous?.GetValue<string>(DataFieldName.Sector), "Row 23: Incomplete response. Please advise on the business sector that you feel best fits your business from the drop-down list provided."));

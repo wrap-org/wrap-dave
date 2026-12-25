@@ -61,6 +61,8 @@ dotnet run --project DAVE.Cli/DAVE.Cli.csproj -- check current.xlsx --previous p
 
 Each entry in `checks` carries the check's registration `index`, the `number` and `name` the results grid shows, whether it `passed`, the query `message` the email would include (empty when passed), and the grid's `current` and previous-year (`expected`) columns. Exit codes: `0` the checks ran, whatever the results; `2` a file could not be opened or is not a Data Capture Sheet; `1` anything else.
 
+An inventory period date that is blank, or is not a date (`FY 2024`, `TBC`), does not stop the checks: check 9 fails and `current` shows what the cells hold (`(blank)` for an empty one). Check 10 fails too when the previous submission's dates can be read, and passes as it does with no previous submission when they cannot.
+
 ## CI/CD
 Continuous Integration / Continuous Development. Changes to the `main` branch are automatically built, tested and [released](https://github.com/AndrewFreemantle/dave-wrap/releases/latest).
 

@@ -43,6 +43,20 @@ public class DataCaptureSpreadsheet
         return values;
     }
 
+    /// <summary>
+    /// Reads a date. A cell that is blank, or holds something that is not a date, has no date and keeps what it holds
+    /// </summary>
+    public DateValue GetDate(DataFieldName dataFieldName)
+    {
+        var (row, column) = GetValueCoordinates(dataFieldName);
+        var rawValue = GetRawValue(row, column);
+        if (rawValue is DateTime date)
+            return date;
+
+        var text = rawValue.ToString() ?? string.Empty;
+        return DateTime.TryParse(text, _gbCulture, out var parsed) ? parsed : new DateValue(null, text);
+    }
+
     private T GetValue<T>(int row, int column) where T : IParsable<T>
     {
         var rawValue = GetRawValue(row, column).ToString();
@@ -93,7 +107,7 @@ public class DataCaptureSpreadsheet
                     var result = reader.AsDataSet();
                     _dataCaptureSheet = FindDataCaptureSheet(result);
                     if (_dataCaptureSheet != null)
-                        _submissionDate = GetValue<DateTime>(DataFieldName.SubmissionDate);
+                        _submissionDate = GetDate(DataFieldName.SubmissionDate).Date ?? default;
                 }
             }
         }
@@ -112,7 +126,7 @@ public class DataCaptureSpreadsheet
         {
             _dataCaptureSheet = FindDataCaptureSheet(workbook);
             if (_dataCaptureSheet != null)
-                _submissionDate = GetValue<DateTime>(DataFieldName.SubmissionDate);
+                _submissionDate = GetDate(DataFieldName.SubmissionDate).Date ?? default;
         }
         catch (Exception ex)
         {
