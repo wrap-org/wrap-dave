@@ -19,9 +19,8 @@ public class CheckNotMatch : CheckBase
         string queryMessage)
         : base(number, name, current, previous, queryMessage)
     {
-        if (!string.IsNullOrWhiteSpace(current))
-            _pass = !matches.Any(m => current.Contains(m, StringComparison.InvariantCultureIgnoreCase));
-
-        _pass = matches.Contains(null);
+        // An empty cell has nothing to flag: a missing answer is queried by its own check
+        _pass = string.IsNullOrWhiteSpace(current)
+                || !matches.Any(m => current.Contains(m, StringComparison.InvariantCultureIgnoreCase));
     }
 }
