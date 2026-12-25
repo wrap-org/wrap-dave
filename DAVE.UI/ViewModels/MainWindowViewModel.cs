@@ -29,8 +29,14 @@ public partial class MainWindowViewModel(IResultsWindowService resultsWindowServ
     public bool HasPrevious => PreviousSheet is { IsValid: true };
     public bool HasAnySheet => HasCurrent || HasPrevious;
 
-    public string CurrentYear => CurrentSheet is { IsValid: true } sheet ? sheet.GetValue<DateTime>(DataFieldName.InventoryPeriod).Year.ToString() : string.Empty;
-    public string PreviousYear => PreviousSheet is { IsValid: true } sheet ? sheet.GetValue<DateTime>(DataFieldName.InventoryPeriod).Year.ToString() : string.Empty;
+    public string CurrentYear => YearOf(CurrentSheet);
+    public string PreviousYear => YearOf(PreviousSheet);
+
+    /// <summary>
+    /// The year a submission's inventory period starts in; empty when its start date is blank or not a date
+    /// </summary>
+    public static string YearOf(DataCaptureSpreadsheet? sheet) =>
+        sheet is { IsValid: true } ? sheet.GetDate(DataFieldName.InventoryPeriod).Date?.Year.ToString() ?? string.Empty : string.Empty;
 
     public bool CanDAVE => HasCurrent;
 
@@ -73,7 +79,7 @@ public partial class MainWindowViewModel(IResultsWindowService resultsWindowServ
             Console.WriteLine(@"MVVM: HandleFile - checking file");
             _filesDropped = true;
 
-            var sheet = new DataCaptureSpreadsheet(file);
+            var sheet = file.ToDataCaptureSpreadsheet();
             if (sheet.IsValid)
                 if (sheet.IsCurrent)
                     CurrentSheet = sheet;

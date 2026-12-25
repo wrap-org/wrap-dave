@@ -52,11 +52,13 @@ public class CheckAllNumberComparison : CheckBase
             var max = Math.Max(one, two);
 
             if (min == 0)
-                if (max == 0)       // going from/to zero is an infinite percentage change, unless both are zero
+            {
+                // going from/to zero is an infinite percentage change, unless both are zero or a note explains it
+                if (max == 0 || HasExplanationNote(i))
                     continue;
-                else
-                    if (!HasExplanationNote(i))
-                        return QueryReason.Comparison;
+
+                return QueryReason.Comparison;
+            }
 
             var percentageDifference = (max - min) / min;
             if (percentageDifference >= percentageDifferenceAllowed)

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.IO;
-using Avalonia.Platform.Storage;
 using ExcelDataReader;
 
 namespace DAVE.Models;
@@ -44,6 +43,20 @@ public class DataCaptureSpreadsheet
         return values;
     }
 
+    /// <summary>
+    /// Reads a date. A cell that is blank, or holds something that is not a date, has no date and keeps what it holds
+    /// </summary>
+    public DateValue GetDate(DataFieldName dataFieldName)
+    {
+        var (row, column) = GetValueCoordinates(dataFieldName);
+        var rawValue = GetRawValue(row, column);
+        if (rawValue is DateTime date)
+            return date;
+
+        var text = rawValue.ToString() ?? string.Empty;
+        return DateTime.TryParse(text, _gbCulture, out var parsed) ? parsed : new DateValue(null, text);
+    }
+
     private T GetValue<T>(int row, int column) where T : IParsable<T>
     {
         var rawValue = GetRawValue(row, column).ToString();
@@ -76,15 +89,13 @@ public class DataCaptureSpreadsheet
         return _dataCaptureSheet.Rows[row][column];
     }
 
-    public DataCaptureSpreadsheet(IStorageItem file)
+    public DataCaptureSpreadsheet(string? path)
     {
         try
         {
-            var path = file.TryGetLocalPath();
-
             if (path == null) return;
 
-            using (var stream = File.Open(path, FileMode.Open, FileAccess.Read))
+            using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
                 // Auto-detect format, supports:
                 //  - Binary Excel files (2.0-2003 format; *.xls)
@@ -94,12 +105,9 @@ public class DataCaptureSpreadsheet
                     Console.WriteLine($@"> Sheets: {reader.ResultsCount}");
 
                     var result = reader.AsDataSet();
-                    var dataCaptureSheet = result.Tables["Data capture sheet"];
-                    if (dataCaptureSheet?.Rows[0][0].ToString() == "Food Loss and Waste Data Capture Sheet")
-                    {
-                        _dataCaptureSheet = dataCaptureSheet;
-                        _submissionDate = GetValue<DateTime>(DataFieldName.SubmissionDate);
-                    }
+                    _dataCaptureSheet = FindDataCaptureSheet(result);
+                    if (_dataCaptureSheet != null)
+                        _submissionDate = GetDate(DataFieldName.SubmissionDate).Date ?? default;
                 }
             }
         }
@@ -107,6 +115,31 @@ public class DataCaptureSpreadsheet
         {
             Console.WriteLine(ex);
         }
+    }
+
+    /// <summary>
+    /// Creates a submission from a workbook that has already been read, e.g. one built in memory
+    /// </summary>
+    public DataCaptureSpreadsheet(DataSet workbook)
+    {
+        try
+        {
+            _dataCaptureSheet = FindDataCaptureSheet(workbook);
+            if (_dataCaptureSheet != null)
+                _submissionDate = GetDate(DataFieldName.SubmissionDate).Date ?? default;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+        }
+    }
+
+    private static DataTable? FindDataCaptureSheet(DataSet workbook)
+    {
+        var dataCaptureSheet = workbook.Tables["Data capture sheet"];
+        return dataCaptureSheet?.Rows[0][0].ToString() == "Food Loss and Waste Data Capture Sheet"
+            ? dataCaptureSheet
+            : null;
     }
 
     private Tuple<int, int> GetValueCoordinates(DataFieldName dataFieldName)
